@@ -215,7 +215,7 @@ export default function App() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
-        Context Engineering Demo · React 18 · gpt-5
+        Context Engineering Demo · React 18 · gpt-4o
       </footer>
     </div>
   )

@@ -92,8 +92,8 @@ export async function callOpenAI(messages, options = {}) {
   const { system, tools, tool_choice, max_tokens } = options
 
   const body = {
-    model: 'gpt-5.2',
-    max_completion_tokens: max_tokens ?? 1024,
+    model: 'gpt-4o',
+    max_tokens: max_tokens ?? 1024,
     messages: convertMessages(messages, system),
   }
 
