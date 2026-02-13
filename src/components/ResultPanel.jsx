@@ -1,66 +1,80 @@
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { Minus, CheckCircle2, Loader2 } from 'lucide-react'
 import JsonDisplay from './JsonDisplay'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 export default function ResultPanel({ title, subtitle, accent, loading, result, extra }) {
   const isLeft = accent === 'red'
   return (
-    <div
-      className={`flex-1 flex flex-col rounded-xl border ${
-        isLeft ? 'border-red-800' : 'border-green-800'
-      } bg-slate-800/60 overflow-hidden min-h-0`}
-    >
+    <Card className="flex-1 flex flex-col overflow-hidden min-h-0">
+
       {/* Header */}
-      <div
-        className={`px-4 py-3 flex items-center gap-2 ${
-          isLeft ? 'bg-red-900/40' : 'bg-green-900/40'
-        }`}
-      >
-        {isLeft ? (
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-        ) : (
-          <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
-        )}
-        <div>
-          <p className={`text-sm font-semibold ${isLeft ? 'text-red-300' : 'text-green-300'}`}>
-            {title}
-          </p>
-          {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+      <CardHeader className="px-4 py-3 border-b border-border space-y-0 shrink-0">
+        <div className="flex items-start gap-2.5">
+          {isLeft
+            ? <Minus className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+            : <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+          }
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <CardTitle className="text-sm font-medium text-foreground">
+                {title}
+              </CardTitle>
+              <Badge
+                variant={isLeft ? "secondary" : "outline"}
+                className="text-[10px] py-0 h-4"
+              >
+                {isLeft ? "baseline" : "engineered"}
+              </Badge>
+            </div>
+            {subtitle && (
+              <CardDescription className="text-xs mt-0.5">{subtitle}</CardDescription>
+            )}
+          </div>
         </div>
-      </div>
+      </CardHeader>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
-        {loading && (
-          <div className="flex items-center gap-2 text-slate-400">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Calling Claude...</span>
+      <CardContent className="flex-1 overflow-hidden p-0">
+        <ScrollArea className="h-full">
+          <div className="p-4 space-y-3 text-sm">
+            {loading && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Calling Claude...</span>
+              </div>
+            )}
+
+            {!loading && !result && (
+              <p className="text-muted-foreground italic">Run the demo to see results.</p>
+            )}
+
+            {result?.error && (
+              <Alert variant="destructive">
+                <AlertDescription className="text-xs">
+                  <span className="font-medium">Error: </span>{result.error}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {result?.text && (
+              <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">{result.text}</p>
+            )}
+
+            {result?.json && <JsonDisplay data={result.json} />}
+
+            {result?.parseError && (
+              <div className="rounded-md bg-muted border border-border px-3 py-2 text-muted-foreground text-xs">
+                JSON parse failed: {result.parseError}
+              </div>
+            )}
+
+            {extra}
           </div>
-        )}
-
-        {!loading && !result && (
-          <p className="text-slate-500 italic">Run the demo to see results.</p>
-        )}
-
-        {result?.error && (
-          <div className="rounded-lg bg-red-900/30 border border-red-700 p-3 text-red-300">
-            <strong>Error:</strong> {result.error}
-          </div>
-        )}
-
-        {result?.text && (
-          <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">{result.text}</p>
-        )}
-
-        {result?.json && <JsonDisplay data={result.json} />}
-
-        {result?.parseError && (
-          <div className="rounded bg-yellow-900/30 border border-yellow-700 p-2 text-yellow-300 text-xs">
-            JSON parse failed: {result.parseError}
-          </div>
-        )}
-
-        {extra}
-      </div>
-    </div>
+        </ScrollArea>
+      </CardContent>
+    </Card>
   )
 }

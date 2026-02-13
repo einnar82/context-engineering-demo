@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Play, Loader2, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { Play, Loader2, AlertCircle, Brain, ChevronDown, ChevronUp } from 'lucide-react'
 
 import { demoConfigs } from './config/demoConfigs'
 import { simulatedHistory } from './config/simulatedHistory'
@@ -8,6 +8,11 @@ import ResultPanel from './components/ResultPanel'
 import JsonDisplay from './components/JsonDisplay'
 import TokenComparisonBar from './components/TokenComparisonBar'
 import MemoryHistoryPanel from './components/MemoryHistoryPanel'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 import useRagDemo from './demos/useRagDemo'
 import useMemoryDemo from './demos/useMemoryDemo'
@@ -70,86 +75,93 @@ export default function App() {
 
   const cfg = demoConfigs[activeDemo]
   const isLoading = loadingLeft || loadingRight
+  const demoIndex = Object.keys(demoConfigs).indexOf(activeDemo) + 1
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col">
-      {/* Header */}
-      <header className="border-b border-slate-700 px-6 py-4">
+    <div className="dark min-h-screen bg-background text-foreground flex flex-col">
+
+      {/* ── Header ── */}
+      <header className="border-b border-border px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-cyan-400">Context Engineering Demo</h1>
-            <p className="text-slate-400 text-sm mt-0.5">
-              Same model. Different context. Dramatically different results.
-            </p>
+          <div className="flex items-center gap-3">
+            <Brain className="w-5 h-5 text-primary" />
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                Context Engineering Demo
+              </h1>
+              <p className="text-muted-foreground text-sm mt-0.5">
+                Same model · Different context · Dramatically different results
+              </p>
+            </div>
           </div>
           {!ANTHROPIC_API_KEY && (
-            <div className="flex items-center gap-2 text-xs bg-red-900/40 border border-red-700 rounded-lg px-3 py-2 text-red-300">
-              <AlertCircle className="w-4 h-4" />
-              No API key — set VITE_ANTHROPIC_API_KEY in .env
-            </div>
+            <Alert variant="destructive" className="max-w-xs py-2">
+              <AlertCircle className="w-3.5 h-3.5" />
+              <AlertDescription className="text-xs">
+                Set VITE_ANTHROPIC_API_KEY in .env
+              </AlertDescription>
+            </Alert>
           )}
         </div>
       </header>
 
-      {/* Tab Nav */}
-      <nav className="border-b border-slate-700 px-6 overflow-x-auto">
-        <div className="max-w-7xl mx-auto flex gap-1 py-2 min-w-max">
-          {Object.entries(demoConfigs).map(([key, val]) => (
-            <button
-              key={key}
-              onClick={() => switchDemo(key)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                activeDemo === key
-                  ? `${val.color} text-white shadow-lg`
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/50'
-              }`}
-            >
-              {val.icon}
-              <span>{val.title}</span>
-            </button>
-          ))}
+      {/* ── Tab Nav ── */}
+      <div className="border-b border-border px-6 overflow-x-auto">
+        <div className="max-w-7xl mx-auto">
+          <Tabs value={activeDemo} onValueChange={switchDemo}>
+            <TabsList className="h-auto gap-0.5 bg-transparent p-0 py-2 flex flex-wrap justify-start">
+              {Object.entries(demoConfigs).map(([key, val]) => (
+                <TabsTrigger
+                  key={key}
+                  value={key}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=inactive]:text-muted-foreground"
+                >
+                  {val.icon}
+                  {val.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
-      </nav>
+      </div>
 
-      {/* Main Content */}
+      {/* ── Main ── */}
       <main className="flex-1 flex flex-col px-6 py-5 max-w-7xl mx-auto w-full gap-4">
+
         {/* Demo title */}
-        <div>
-          <h2 className={`text-xl font-bold ${cfg.textColor}`}>{cfg.fullTitle}</h2>
-          <p className="text-slate-400 text-sm mt-1">
-            Demo {Object.keys(demoConfigs).indexOf(activeDemo) + 1} of 8 —{' '}
-            <span className="text-slate-300">See how context engineering changes everything</span>
-          </p>
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-base font-semibold text-foreground">{cfg.fullTitle}</h2>
+          <span className="text-xs text-muted-foreground">
+            {demoIndex} / {Object.keys(demoConfigs).length}
+          </span>
         </div>
 
         {/* Question Input */}
-        <div className="flex gap-3">
-          <input
+        <div className="flex gap-2">
+          <Input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && runDemo()}
             placeholder="Enter your question..."
-            className="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50"
+            className="flex-1"
           />
-          <button
+          <Button
             onClick={runDemo}
             disabled={isLoading || !question.trim()}
-            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all ${
-              isLoading
-                ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
-                : `${cfg.color} text-white hover:opacity-90 active:scale-95`
-            }`}
+            variant={isLoading ? "outline" : "default"}
           >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            {multiAgentDemo.agentStep || 'Run Demo'}
-          </button>
+            {isLoading
+              ? <Loader2 className="w-4 h-4 animate-spin" />
+              : <Play className="w-4 h-4" />}
+            <span>{multiAgentDemo.agentStep || 'Run Demo'}</span>
+          </Button>
         </div>
 
         {/* Side-by-side panels */}
-        <div className="flex gap-4 flex-1 min-h-0" style={{ minHeight: '380px' }}>
+        <div className="flex gap-3 flex-1 min-h-0" style={{ minHeight: '380px' }}>
           <ResultPanel
-            title="Without Context Engineering"
+            title="Without Context"
             subtitle={cfg.explainWithout}
             accent="red"
             loading={loadingLeft}
@@ -161,26 +173,35 @@ export default function App() {
             accent="green"
             loading={loadingRight}
             result={resultRight}
-            extra={<DemoExtras activeDemo={activeDemo} toolsDemo={toolsDemo} multiAgentDemo={multiAgentDemo} contextDemo={contextDemo} />}
+            extra={
+              <DemoExtras
+                activeDemo={activeDemo}
+                toolsDemo={toolsDemo}
+                multiAgentDemo={multiAgentDemo}
+                contextDemo={contextDemo}
+              />
+            }
           />
         </div>
 
         {/* Memory history */}
-        {activeDemo === 'memory' && <MemoryHistoryPanel history={memoryDemo.displayHistory} />}
+        {activeDemo === 'memory' && (
+          <MemoryHistoryPanel history={memoryDemo.displayHistory} />
+        )}
 
         {/* Context Window: history preview + token bar */}
         {activeDemo === 'context' && contextDemo.tokenCountWithout > 0 && (
-          <div className="rounded-xl border border-slate-700 bg-slate-800/40 p-4">
-            <p className="text-sm font-semibold text-slate-300 mb-2">
-              Simulated History Passed (Without Compression)
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">
+              Full history passed without compression
             </p>
             <div className="space-y-1 max-h-32 overflow-y-auto mb-3">
               {simulatedHistory.map((m, i) => (
-                <div key={i} className="text-xs text-slate-400">
-                  <span className={`font-semibold mr-1 ${m.role === 'user' ? 'text-blue-400' : 'text-green-400'}`}>
+                <div key={i} className="text-xs text-muted-foreground">
+                  <span className={`font-medium mr-1 ${m.role === 'user' ? 'text-foreground' : 'text-muted-foreground'}`}>
                     {m.role.toUpperCase()}:
                   </span>
-                  {m.content.substring(0, 100)}{m.content.length > 100 ? '...' : ''}
+                  {m.content.substring(0, 100)}{m.content.length > 100 ? '…' : ''}
                 </div>
               ))}
             </div>
@@ -192,24 +213,24 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-700 px-6 py-3 text-center text-xs text-slate-500">
-        Context Engineering Demo · Built with React 18 + Claude claude-sonnet-4-5-20250929 · For educational use
+      {/* ── Footer ── */}
+      <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
+        Context Engineering Demo · React 18 · claude-sonnet-4-5-20250929
       </footer>
     </div>
   )
 }
 
-// ── Demo-specific extras rendered inside the right panel ─────────────────────
+// ── Demo-specific extras for the right panel ──────────────────────────────────
 function DemoExtras({ activeDemo, toolsDemo, multiAgentDemo, contextDemo }) {
   if (activeDemo === 'tools' && toolsDemo.toolCallJson) {
     return (
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-orange-400">Tool Called:</p>
+      <div className="space-y-2 pt-1">
+        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tool Called</p>
         <JsonDisplay data={toolsDemo.toolCallJson} />
         {toolsDemo.toolResult && (
           <>
-            <p className="text-xs font-semibold text-orange-400">Executed Result:</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Executed Result</p>
             <JsonDisplay data={toolsDemo.toolResult} />
           </>
         )}
@@ -219,10 +240,10 @@ function DemoExtras({ activeDemo, toolsDemo, multiAgentDemo, contextDemo }) {
 
   if (activeDemo === 'multiagent' && multiAgentDemo.agent1Output) {
     return (
-      <div className="border border-indigo-700 rounded-lg overflow-hidden">
+      <div className="border border-border rounded-lg overflow-hidden mt-1">
         <button
           onClick={() => multiAgentDemo.setAgent1Collapsed((v) => !v)}
-          className="w-full flex items-center justify-between px-3 py-2 bg-indigo-900/40 text-xs font-semibold text-indigo-300 hover:bg-indigo-900/60"
+          className="w-full flex items-center justify-between px-3 py-2 bg-muted text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <span>Agent 1 Research Output</span>
           {multiAgentDemo.agent1Collapsed
@@ -230,7 +251,7 @@ function DemoExtras({ activeDemo, toolsDemo, multiAgentDemo, contextDemo }) {
             : <ChevronUp className="w-3 h-3" />}
         </button>
         {!multiAgentDemo.agent1Collapsed && (
-          <div className="p-3 text-xs text-slate-300 whitespace-pre-wrap">
+          <div className="p-3 text-xs text-muted-foreground whitespace-pre-wrap bg-card">
             {multiAgentDemo.agent1Output}
           </div>
         )}
@@ -240,9 +261,9 @@ function DemoExtras({ activeDemo, toolsDemo, multiAgentDemo, contextDemo }) {
 
   if (activeDemo === 'context' && contextDemo.contextSummary) {
     return (
-      <div className="space-y-2">
-        <p className="text-xs font-semibold text-teal-400">Summary Used:</p>
-        <div className="bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs text-slate-300 italic">
+      <div className="space-y-2 pt-1">
+        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Summary Used</p>
+        <div className="bg-background border border-border rounded-lg p-3 text-xs text-muted-foreground italic">
           "{contextDemo.contextSummary}"
         </div>
         <TokenComparisonBar
