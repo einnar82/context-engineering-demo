@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You are an experienced Computer Science teacher specializing in making complex topics accessible to Filipino engineering students aged 18-22.
 
@@ -16,8 +16,8 @@ export default function usePromptDemo({ question, setLoadingLeft, setLoadingRigh
     setLoadingLeft(true)
     setLoadingRight(true)
     const [leftRes, rightRes] = await Promise.allSettled([
-      callClaude([{ role: 'user', content: question }]),
-      callClaude([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
+      callOpenAI([{ role: 'user', content: question }]),
+      callOpenAI([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
     ])
     setLoadingLeft(false)
     setLoadingRight(false)

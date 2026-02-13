@@ -82,7 +82,7 @@ function normalizeResponse(data) {
   return { content }
 }
 
-export async function callClaude(messages, options = {}) {
+export async function callOpenAI(messages, options = {}) {
   if (!OPENAI_API_KEY) {
     throw new Error(
       'No API key found. Create a .env file with VITE_OPENAI_API_KEY=your_key_here'

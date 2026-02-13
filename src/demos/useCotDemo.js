@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You are a career advisor for Filipino fresh graduates. When analyzing career decisions, ALWAYS follow this exact 4-step format:
 
@@ -21,8 +21,8 @@ export default function useCotDemo({ question, setLoadingLeft, setLoadingRight, 
     setLoadingLeft(true)
     setLoadingRight(true)
     const [leftRes, rightRes] = await Promise.allSettled([
-      callClaude([{ role: 'user', content: question }]),
-      callClaude([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
+      callOpenAI([{ role: 'user', content: question }]),
+      callOpenAI([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
     ])
     setLoadingLeft(false)
     setLoadingRight(false)

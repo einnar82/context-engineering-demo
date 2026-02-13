@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 import { knowledgeBase } from '../config/knowledgeBase'
 
 export default function useRagDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
@@ -6,8 +6,8 @@ export default function useRagDemo({ question, setLoadingLeft, setLoadingRight, 
     setLoadingLeft(true)
     setLoadingRight(true)
     const [leftRes, rightRes] = await Promise.allSettled([
-      callClaude([{ role: 'user', content: question }]),
-      callClaude([
+      callOpenAI([{ role: 'user', content: question }]),
+      callOpenAI([
         {
           role: 'user',
           content: `Use the following company policy document to answer the question.\n\n<document>\n${knowledgeBase}\n</document>\n\nQuestion: ${question}`,

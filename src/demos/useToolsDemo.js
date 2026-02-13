@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 const COMPOUND_INTEREST_TOOL = {
   name: 'calculate_compound_interest',
@@ -47,12 +47,12 @@ export default function useToolsDemo({ question, setLoadingLeft, setLoadingRight
     setToolResult(null)
 
     // Left: direct question, no tools (starts in parallel)
-    const leftPromise = callClaude([{ role: 'user', content: question }])
+    const leftPromise = callOpenAI([{ role: 'user', content: question }])
 
     // Right: 2-step tool use
     let rightResult = null
     try {
-      const step1 = await callClaude(
+      const step1 = await callOpenAI(
         [{ role: 'user', content: question }],
         { tools: [COMPOUND_INTEREST_TOOL], tool_choice: { type: 'auto' } }
       )
@@ -63,7 +63,7 @@ export default function useToolsDemo({ question, setLoadingLeft, setLoadingRight
         const execResult = executeCompoundInterest(toolUseBlock.input)
         setToolResult(execResult)
 
-        const step2 = await callClaude([
+        const step2 = await callOpenAI([
           { role: 'user', content: question },
           { role: 'assistant', content: step1.content },
           {

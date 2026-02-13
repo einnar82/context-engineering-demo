@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText, countTokensApprox } from '../api/openai'
+import { callOpenAI, extractText, countTokensApprox } from '../api/openai'
 import { simulatedHistory } from '../config/simulatedHistory'
 
 export default function useContextWindowDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
@@ -18,7 +18,7 @@ export default function useContextWindowDemo({ question, setLoadingLeft, setLoad
     // Right: summarize history first, then query with compressed context
     let rightResult = null
     try {
-      const summaryRes = await callClaude(
+      const summaryRes = await callOpenAI(
         [
           {
             role: 'user',
@@ -39,7 +39,7 @@ export default function useContextWindowDemo({ question, setLoadingLeft, setLoad
       ]
       setTokenCountWith(countTokensApprox(compressedMessages))
 
-      const finalRes = await callClaude(compressedMessages)
+      const finalRes = await callOpenAI(compressedMessages)
       rightResult = { text: extractText(finalRes) }
     } catch (e) {
       rightResult = { error: e.message }
@@ -48,7 +48,7 @@ export default function useContextWindowDemo({ question, setLoadingLeft, setLoad
     // Left: full history, no compression
     let leftResult = null
     try {
-      const leftRes = await callClaude(fullMessages)
+      const leftRes = await callOpenAI(fullMessages)
       leftResult = { text: extractText(leftRes) }
     } catch (e) {
       leftResult = { error: e.message }

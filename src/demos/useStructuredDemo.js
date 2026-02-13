@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You must respond ONLY with valid JSON matching this exact schema. No markdown, no explanation, no code fences — just the raw JSON object:
 {
@@ -18,8 +18,8 @@ export default function useStructuredDemo({ question, setLoadingLeft, setLoading
     setLoadingLeft(true)
     setLoadingRight(true)
     const [leftRes, rightRes] = await Promise.allSettled([
-      callClaude([{ role: 'user', content: question }]),
-      callClaude([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
+      callOpenAI([{ role: 'user', content: question }]),
+      callOpenAI([{ role: 'user', content: question }], { system: SYSTEM_PROMPT }),
     ])
     setLoadingLeft(false)
     setLoadingRight(false)

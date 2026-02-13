@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 export default function useMemoryDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
   const historyRef = useRef([])
@@ -13,8 +13,8 @@ export default function useMemoryDemo({ question, setLoadingLeft, setLoadingRigh
     const withHistory = [...currentHistory, { role: 'user', content: question }]
 
     const [leftRes, rightRes] = await Promise.allSettled([
-      callClaude([{ role: 'user', content: question }]),
-      callClaude(withHistory),
+      callOpenAI([{ role: 'user', content: question }]),
+      callOpenAI(withHistory),
     ])
 
     setLoadingLeft(false)

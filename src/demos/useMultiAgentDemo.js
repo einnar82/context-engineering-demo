@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText } from '../api/openai'
+import { callOpenAI, extractText } from '../api/openai'
 
 export default function useMultiAgentDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
   const [agentStep, setAgentStep] = useState('')
@@ -13,12 +13,12 @@ export default function useMultiAgentDemo({ question, setLoadingLeft, setLoading
     setAgent1Output('')
 
     // Left: single call (starts in parallel with sequential right pipeline)
-    const leftPromise = callClaude([{ role: 'user', content: question }])
+    const leftPromise = callOpenAI([{ role: 'user', content: question }])
 
     let rightResult = null
     try {
       setAgentStep('Running Agent 1 (Researcher)...')
-      const agent1Res = await callClaude(
+      const agent1Res = await callOpenAI(
         [
           {
             role: 'user',
@@ -31,7 +31,7 @@ export default function useMultiAgentDemo({ question, setLoadingLeft, setLoading
       setAgent1Output(agent1Text)
 
       setAgentStep('Running Agent 2 (Curriculum Writer)...')
-      const agent2Res = await callClaude(
+      const agent2Res = await callOpenAI(
         [
           {
             role: 'user',
