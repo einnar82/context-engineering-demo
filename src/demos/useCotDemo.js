@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You are a career advisor for Filipino fresh graduates. When analyzing career decisions, ALWAYS follow this exact 4-step format:
 

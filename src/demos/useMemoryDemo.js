@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 export default function useMemoryDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
   const historyRef = useRef([])

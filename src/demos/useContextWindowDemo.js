@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText, countTokensApprox } from '../api/claude'
+import { callClaude, extractText, countTokensApprox } from '../api/openai'
 import { simulatedHistory } from '../config/simulatedHistory'
 
 export default function useContextWindowDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {

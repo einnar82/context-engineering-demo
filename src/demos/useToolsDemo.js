@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 const COMPOUND_INTEREST_TOOL = {
   name: 'calculate_compound_interest',

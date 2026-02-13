@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You must respond ONLY with valid JSON matching this exact schema. No markdown, no explanation, no code fences — just the raw JSON object:
 {

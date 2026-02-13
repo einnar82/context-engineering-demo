@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 export default function useMultiAgentDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
   const [agentStep, setAgentStep] = useState('')

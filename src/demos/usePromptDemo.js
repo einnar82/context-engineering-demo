@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 
 const SYSTEM_PROMPT = `You are an experienced Computer Science teacher specializing in making complex topics accessible to Filipino engineering students aged 18-22.
 

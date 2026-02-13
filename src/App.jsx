@@ -23,7 +23,7 @@ import useCotDemo from './demos/useCotDemo'
 import useMultiAgentDemo from './demos/useMultiAgentDemo'
 import useContextWindowDemo from './demos/useContextWindowDemo'
 
-const ANTHROPIC_API_KEY = import.meta.env.VITE_ANTHROPIC_API_KEY
+const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY
 
 export default function App() {
   const [activeDemo, setActiveDemo] = useState('rag')
@@ -78,7 +78,7 @@ export default function App() {
   const demoIndex = Object.keys(demoConfigs).indexOf(activeDemo) + 1
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
 
       {/* ── Header ── */}
       <header className="border-b border-border px-6 py-4">
@@ -94,11 +94,11 @@ export default function App() {
               </p>
             </div>
           </div>
-          {!ANTHROPIC_API_KEY && (
+          {!OPENAI_API_KEY && (
             <Alert variant="destructive" className="max-w-xs py-2">
               <AlertCircle className="w-3.5 h-3.5" />
               <AlertDescription className="text-xs">
-                Set VITE_ANTHROPIC_API_KEY in .env
+                Set VITE_OPENAI_API_KEY in .env
               </AlertDescription>
             </Alert>
           )}
@@ -109,12 +109,12 @@ export default function App() {
       <div className="border-b border-border px-6 overflow-x-auto">
         <div className="max-w-7xl mx-auto">
           <Tabs value={activeDemo} onValueChange={switchDemo}>
-            <TabsList className="h-auto gap-0.5 bg-transparent p-0 py-2 flex flex-wrap justify-start">
+            <TabsList className="h-auto gap-0.5 bg-transparent p-0 pt-2 pb-0 flex flex-wrap justify-start">
               {Object.entries(demoConfigs).map(([key, val]) => (
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=inactive]:text-muted-foreground"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-t-md rounded-b-none text-sm border-b-2 border-transparent mb-[-1px] data-[state=active]:border-foreground data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground"
                 >
                   {val.icon}
                   {val.title}
@@ -215,7 +215,7 @@ export default function App() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
-        Context Engineering Demo · React 18 · claude-sonnet-4-5-20250929
+        Context Engineering Demo · React 18 · gpt-5
       </footer>
     </div>
   )

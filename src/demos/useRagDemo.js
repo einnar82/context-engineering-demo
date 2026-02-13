@@ -1,4 +1,4 @@
-import { callClaude, extractText } from '../api/claude'
+import { callClaude, extractText } from '../api/openai'
 import { knowledgeBase } from '../config/knowledgeBase'
 
 export default function useRagDemo({ question, setLoadingLeft, setLoadingRight, setResultLeft, setResultRight }) {
