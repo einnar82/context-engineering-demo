@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Play, Loader2, AlertCircle, Brain, ChevronDown, ChevronUp } from 'lucide-react'
+import { Play, Loader2, AlertCircle, Brain, ChevronDown, ChevronUp, Database } from 'lucide-react'
 
 import { demoConfigs } from './config/demoConfigs'
 import { simulatedHistory } from './config/simulatedHistory'
@@ -8,6 +8,7 @@ import ResultPanel from './components/ResultPanel'
 import JsonDisplay from './components/JsonDisplay'
 import TokenComparisonBar from './components/TokenComparisonBar'
 import MemoryHistoryPanel from './components/MemoryHistoryPanel'
+import LocalRagPage from './pages/LocalRagPage'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,6 +27,7 @@ import useContextWindowDemo from './demos/useContextWindowDemo'
 const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY
 
 export default function App() {
+  const [currentPage, setCurrentPage] = useState('demos')
   const [activeDemo, setActiveDemo] = useState('rag')
   const [question, setQuestion] = useState(demoConfigs.rag.question)
 
@@ -94,7 +96,25 @@ export default function App() {
               </p>
             </div>
           </div>
-          {!OPENAI_API_KEY && (
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant={currentPage === 'demos' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setCurrentPage('demos')}
+            >
+              <Brain className="w-3.5 h-3.5 mr-1" />
+              Demos
+            </Button>
+            <Button
+              variant={currentPage === 'local-rag' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setCurrentPage('local-rag')}
+            >
+              <Database className="w-3.5 h-3.5 mr-1" />
+              Local RAG
+            </Button>
+          </div>
+          {!OPENAI_API_KEY && currentPage === 'demos' && (
             <Alert variant="destructive" className="max-w-xs py-2">
               <AlertCircle className="w-3.5 h-3.5" />
               <AlertDescription className="text-xs">
@@ -105,113 +125,119 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── Tab Nav ── */}
-      <div className="border-b border-border px-6 overflow-x-auto">
-        <div className="max-w-7xl mx-auto">
-          <Tabs value={activeDemo} onValueChange={switchDemo}>
-            <TabsList className="h-auto gap-0.5 bg-transparent p-0 pt-2 pb-0 flex flex-wrap justify-start">
-              {Object.entries(demoConfigs).map(([key, val]) => (
-                <TabsTrigger
-                  key={key}
-                  value={key}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-t-md rounded-b-none text-sm border-b-2 border-transparent mb-[-1px] data-[state=active]:border-foreground data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground"
-                >
-                  {val.icon}
-                  {val.title}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
-      </div>
-
-      {/* ── Main ── */}
-      <main className="flex-1 flex flex-col px-6 py-5 max-w-7xl mx-auto w-full gap-4">
-
-        {/* Demo title */}
-        <div className="flex items-baseline gap-3">
-          <h2 className="text-base font-semibold text-foreground">{cfg.fullTitle}</h2>
-          <span className="text-xs text-muted-foreground">
-            {demoIndex} / {Object.keys(demoConfigs).length}
-          </span>
-        </div>
-
-        {/* Question Input */}
-        <div className="flex gap-2">
-          <Input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && runDemo()}
-            placeholder="Enter your question..."
-            className="flex-1"
-          />
-          <Button
-            onClick={runDemo}
-            disabled={isLoading || !question.trim()}
-            variant={isLoading ? "outline" : "default"}
-          >
-            {isLoading
-              ? <Loader2 className="w-4 h-4 animate-spin" />
-              : <Play className="w-4 h-4" />}
-            <span>{multiAgentDemo.agentStep || 'Run Demo'}</span>
-          </Button>
-        </div>
-
-        {/* Side-by-side panels */}
-        <div className="flex gap-3 flex-1 min-h-0" style={{ minHeight: '380px' }}>
-          <ResultPanel
-            title="Without Context"
-            subtitle={cfg.explainWithout}
-            accent="red"
-            loading={loadingLeft}
-            result={resultLeft}
-          />
-          <ResultPanel
-            title="With Context Engineering"
-            subtitle={cfg.explainWith}
-            accent="green"
-            loading={loadingRight}
-            result={resultRight}
-            extra={
-              <DemoExtras
-                activeDemo={activeDemo}
-                toolsDemo={toolsDemo}
-                multiAgentDemo={multiAgentDemo}
-                contextDemo={contextDemo}
-              />
-            }
-          />
-        </div>
-
-        {/* Memory history */}
-        {activeDemo === 'memory' && (
-          <MemoryHistoryPanel history={memoryDemo.displayHistory} />
-        )}
-
-        {/* Context Window: history preview + token bar */}
-        {activeDemo === 'context' && contextDemo.tokenCountWithout > 0 && (
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">
-              Full history passed without compression
-            </p>
-            <div className="space-y-1 max-h-32 overflow-y-auto mb-3">
-              {simulatedHistory.map((m, i) => (
-                <div key={i} className="text-xs text-muted-foreground">
-                  <span className={`font-medium mr-1 ${m.role === 'user' ? 'text-foreground' : 'text-muted-foreground'}`}>
-                    {m.role.toUpperCase()}:
-                  </span>
-                  {m.content.substring(0, 100)}{m.content.length > 100 ? '…' : ''}
-                </div>
-              ))}
+      {currentPage === 'demos' && (
+        <>
+          {/* ── Tab Nav ── */}
+          <div className="border-b border-border px-6 overflow-x-auto">
+            <div className="max-w-7xl mx-auto">
+              <Tabs value={activeDemo} onValueChange={switchDemo}>
+                <TabsList className="h-auto gap-0.5 bg-transparent p-0 pt-2 pb-0 flex flex-wrap justify-start">
+                  {Object.entries(demoConfigs).map(([key, val]) => (
+                    <TabsTrigger
+                      key={key}
+                      value={key}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-t-md rounded-b-none text-sm border-b-2 border-transparent mb-[-1px] data-[state=active]:border-foreground data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground"
+                    >
+                      {val.icon}
+                      {val.title}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
             </div>
-            <TokenComparisonBar
-              without={contextDemo.tokenCountWithout}
-              with={contextDemo.tokenCountWith}
-            />
           </div>
-        )}
-      </main>
+
+          {/* ── Main ── */}
+          <main className="flex-1 flex flex-col px-6 py-5 max-w-7xl mx-auto w-full gap-4">
+
+            {/* Demo title */}
+            <div className="flex items-baseline gap-3">
+              <h2 className="text-base font-semibold text-foreground">{cfg.fullTitle}</h2>
+              <span className="text-xs text-muted-foreground">
+                {demoIndex} / {Object.keys(demoConfigs).length}
+              </span>
+            </div>
+
+            {/* Question Input */}
+            <div className="flex gap-2">
+              <Input
+                type="text"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && runDemo()}
+                placeholder="Enter your question..."
+                className="flex-1"
+              />
+              <Button
+                onClick={runDemo}
+                disabled={isLoading || !question.trim()}
+                variant={isLoading ? "outline" : "default"}
+              >
+                {isLoading
+                  ? <Loader2 className="w-4 h-4 animate-spin" />
+                  : <Play className="w-4 h-4" />}
+                <span>{multiAgentDemo.agentStep || 'Run Demo'}</span>
+              </Button>
+            </div>
+
+            {/* Side-by-side panels */}
+            <div className="flex gap-3 flex-1 min-h-0" style={{ minHeight: '380px' }}>
+              <ResultPanel
+                title="Without Context"
+                subtitle={cfg.explainWithout}
+                accent="red"
+                loading={loadingLeft}
+                result={resultLeft}
+              />
+              <ResultPanel
+                title="With Context Engineering"
+                subtitle={cfg.explainWith}
+                accent="green"
+                loading={loadingRight}
+                result={resultRight}
+                extra={
+                  <DemoExtras
+                    activeDemo={activeDemo}
+                    toolsDemo={toolsDemo}
+                    multiAgentDemo={multiAgentDemo}
+                    contextDemo={contextDemo}
+                  />
+                }
+              />
+            </div>
+
+            {/* Memory history */}
+            {activeDemo === 'memory' && (
+              <MemoryHistoryPanel history={memoryDemo.displayHistory} />
+            )}
+
+            {/* Context Window: history preview + token bar */}
+            {activeDemo === 'context' && contextDemo.tokenCountWithout > 0 && (
+              <div className="rounded-lg border border-border bg-card p-4">
+                <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">
+                  Full history passed without compression
+                </p>
+                <div className="space-y-1 max-h-32 overflow-y-auto mb-3">
+                  {simulatedHistory.map((m, i) => (
+                    <div key={i} className="text-xs text-muted-foreground">
+                      <span className={`font-medium mr-1 ${m.role === 'user' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        {m.role.toUpperCase()}:
+                      </span>
+                      {m.content.substring(0, 100)}{m.content.length > 100 ? '…' : ''}
+                    </div>
+                  ))}
+                </div>
+                <TokenComparisonBar
+                  without={contextDemo.tokenCountWithout}
+                  with={contextDemo.tokenCountWith}
+                />
+              </div>
+            )}
+          </main>
+        </>
+      )}
+
+      {currentPage === 'local-rag' && <LocalRagPage />}
 
       {/* ── Footer ── */}
       <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
